@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DrowsyGuard — Driver Drowsiness Detection</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-icon">👁</span>
+      <div>
+        <h1>DrowsyGuard</h1>
+        <p>Real-Time Driver Drowsiness Detection</p>
+      </div>
+    </div>
+    <div class="header-info">
+      <span class="dataset-badge">NTHU-DDD Multi-Class Dataset</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="main-grid">
+
+      <!-- Camera + overlay panel -->
+      <div class="camera-panel">
+        <div class="camera-wrap" id="cameraWrap">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay" class="overlay-canvas"></canvas>
+          <div class="status-overlay" id="statusOverlay">
+            <span id="levelBadge" class="level-badge level-0">ALERT</span>
+          </div>
+          <div id="noCamera" class="no-camera">
+            <span>📷</span>
+            <p>Click "Start Detection" to begin</p>
+          </div>
+        </div>
+
+        <div class="camera-controls">
+          <button id="startBtn" class="btn btn-primary" onclick="startDetection()">▶ Start Detection</button>
+          <button id="stopBtn" class="btn btn-secondary" onclick="stopDetection()" disabled>⏹ Stop</button>
+          <button id="resetBtn" class="btn btn-outline" onclick="resetDetector()">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Metrics panel -->
+      <div class="metrics-panel">
+
+        <div class="metric-card" id="alertCard">
+          <div class="metric-header">
+            <span class="metric-icon">🚨</span>
+            <span>Status</span>
+          </div>
+          <div class="metric-value" id="statusText">—</div>
+          <div class="metric-sub">Current Drowsiness Level</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header"><span class="metric-icon">📊</span><span>PERCLOS</span></div>
+          <div class="metric-value" id="perclosVal">0%</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="perclosBar"></div>
+          </div>
+          <div class="metric-sub">% Eye Closure (last 2 sec) — threshold: 35%</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header"><span class="metric-icon">⚡</span><span>Drowsiness Score</span></div>
+          <div class="metric-value" id="scoreVal">0</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar score-bar" id="scoreBar"></div>
+          </div>
+          <div class="metric-sub">Alert ≥15, Severe ≥25</div>
+        </div>
+
+        <div class="metric-grid-2">
+          <div class="metric-card small">
+            <div class="metric-header"><span class="metric-icon">👁</span><span>Eye State</span></div>
+            <div class="metric-value small-val" id="eyeState">—</div>
+          </div>
+          <div class="metric-card small">
+            <div class="metric-header"><span class="metric-icon">😮‍💨</span><span>Blinks</span></div>
+            <div class="metric-value small-val" id="blinkVal">0</div>
+          </div>
+        </div>
+
+        <div class="metric-grid-2">
+          <div class="metric-card small">
+            <div class="metric-header"><span class="metric-icon">🧑</span><span>Face</span></div>
+            <div class="metric-value small-val" id="faceState">—</div>
+          </div>
+          <div class="metric-card small">
+            <div class="metric-header"><span class="metric-icon">⏱</span><span>FPS</span></div>
+            <div class="metric-value small-val" id="fpsVal">—</div>
+          </div>
+        </div>
+
+        <!-- Alert sound toggle -->
+        <div class="metric-card">
+          <div class="metric-header"><span class="metric-icon">🔊</span><span>Alarm</span></div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="alarmToggle" checked />
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Audio Alert Enabled</span>
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Chart row -->
+    <div class="chart-row">
+      <div class="chart-card">
+        <h3>PERCLOS Over Time</h3>
+        <canvas id="perclosChart" height="80"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Drowsiness Score</h3>
+        <canvas id="scoreChart" height="80"></canvas>
+      </div>
+    </div>
+
+    <!-- Info / methodology -->
+    <div class="info-strip">
+      <div class="info-item">
+        <strong>Dataset</strong>
+        <span>NTHU-DDD Multi-Class</span>
+      </div>
+      <div class="info-item">
+        <strong>Detection</strong>
+        <span>OpenCV Haar + EAR</span>
+      </div>
+      <div class="info-item">
+        <strong>Metric</strong>
+        <span>PERCLOS + Score</span>
+      </div>
+      <div class="info-item">
+        <strong>Classes</strong>
+        <span>Alert / Mild / Severe</span>
+      </div>
+      <div class="info-item">
+        <strong>Frame Rate</strong>
+        <span id="targetFps">30 fps target</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Alert modal -->
+  <div id="alertModal" class="modal hidden">
+    <div class="modal-inner">
+      <div class="modal-icon">⚠️</div>
+      <h2>DROWSINESS ALERT!</h2>
+      <p>Severe drowsiness detected. Please stop and rest immediately.</p>
+      <button class="btn btn-primary" onclick="dismissAlert()">Acknowledge</button>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
